@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MockUsuarioEntity } from './entities/mock-usuario.entity';
 import { ComidaEntity } from './entities/comida.entity';
 import { PedidoEntity } from './entities/pedido.entity';
 import { PlanesCatalogoEntity } from './entities/planes-catalogo.entity';
 import { PromocionEntity } from './entities/promocion.entity';
 import { SuscripcionAlumnoEntity } from './entities/suscripcion-alumno.entity';
 import { DetallePedidoEntity } from './entities/detalle-pedido.entity';
-import { MockPagoEntity } from './entities/mock-pago.entity';
+import { PagoEntity } from './entities/pago.entity';
 import { InsumoEntity } from './entities/insumo.entity';
 import { RecetaComidaEntity } from './entities/receta-comida.entity';
 import { MockReservaBibliotecaEntity } from './entities/mock-reserva-biblioteca.entity';
+import { UsuarioEntity } from './entities/usuario.entity';
 
 @Module({
   imports: [
@@ -30,14 +30,14 @@ import { MockReservaBibliotecaEntity } from './entities/mock-reserva-biblioteca.
         database: configService.get<string>('DB_NAME'),
         ssl: { rejectUnauthorized: false,},
         entities: [
-          MockUsuarioEntity,
+          UsuarioEntity,
           ComidaEntity,
           PedidoEntity,
           PlanesCatalogoEntity,
           PromocionEntity,
           SuscripcionAlumnoEntity,
           DetallePedidoEntity,
-          MockPagoEntity,
+          PagoEntity,
           InsumoEntity,
           RecetaComidaEntity,
           MockReservaBibliotecaEntity,

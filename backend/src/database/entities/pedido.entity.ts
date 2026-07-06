@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { DetallePedidoEntity } from './detalle-pedido.entity';
-import { MockUsuarioEntity } from './mock-usuario.entity';
+import { UsuarioEntity } from './usuario.entity';
 
 @Entity({ name: 'pedido' })
 export class PedidoEntity {
@@ -14,9 +14,9 @@ export class PedidoEntity {
   @Column({ name: 'usuario_id' })
   usuarioId!: number;
 
-  @ManyToOne(() => MockUsuarioEntity)
+  @ManyToOne(() => UsuarioEntity)
   @JoinColumn({ name: 'usuario_id' })
-  usuario!: MockUsuarioEntity;
+  usuario!: UsuarioEntity;
 
   @Column('decimal', { precision: 10, scale: 2, default: 0 })
   total!: number;

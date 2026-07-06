@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SuscripcionAlumnoEntity } from '../../database/entities/suscripcion-alumno.entity';
 import { PlanesCatalogoEntity } from '../../database/entities/planes-catalogo.entity';
-import { MockUsuarioEntity } from '../../database/entities/mock-usuario.entity';
+import { UsuarioEntity } from '../../database/entities/usuario.entity';
 
 interface IPostSubscriptionRequest {
   userId: number;
@@ -20,8 +20,8 @@ export class SubscriptionsService {
     @InjectRepository(PlanesCatalogoEntity)
     private readonly planRepository: Repository<PlanesCatalogoEntity>,
 
-    @InjectRepository(MockUsuarioEntity)
-    private readonly usuarioRepository: Repository<MockUsuarioEntity>,
+    @InjectRepository(UsuarioEntity)
+    private readonly usuarioRepository: Repository<UsuarioEntity>,
   ) {}
 
   //  Suscribir residente a un plan mensual

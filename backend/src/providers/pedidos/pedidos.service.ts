@@ -7,7 +7,7 @@ import { DetallePedidoEntity } from 'src/database/entities/detalle-pedido.entity
 import type { IPostPedidoRequest } from 'src/controllers/pedidos/dto/IPostPedidoRequest';
 import type { IPutPedidoRequest } from 'src/controllers/pedidos/dto/IPutPedidoRequest';
 import { validarHorarioRetiro } from 'src/common/constants/cafeteria-horario';
-import { MockUsuarioEntity } from 'src/database/entities/mock-usuario.entity';
+import { UsuarioEntity } from 'src/database/entities/usuario.entity';
 import { PromocionEntity } from 'src/database/entities/promocion.entity';
 import { SubscriptionsService } from 'src/providers/usuario_suscripcion/suscripcion.service';
 
@@ -18,8 +18,8 @@ export class PedidosService {
     private readonly pedidoRepository: Repository<PedidoEntity>,
     @InjectRepository(ComidaEntity)
     private readonly comidaRepository: Repository<ComidaEntity>,
-    @InjectRepository(MockUsuarioEntity)
-    private readonly usuarioRepository: Repository<MockUsuarioEntity>,
+    @InjectRepository(UsuarioEntity)
+    private readonly usuarioRepository: Repository<UsuarioEntity>,
     @InjectRepository(PromocionEntity)
     private readonly promocionRepository: Repository<PromocionEntity>,
     private readonly subscriptionsService: SubscriptionsService,

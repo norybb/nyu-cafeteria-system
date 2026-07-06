@@ -15,7 +15,7 @@ import { ComidaEntity } from 'src/database/entities/comida.entity';
 import { PedidoEntity } from 'src/database/entities/pedido.entity';
 import { PlanesCatalogoEntity } from 'src/database/entities/planes-catalogo.entity';
 import { PromocionEntity } from 'src/database/entities/promocion.entity';
-import { MockUsuarioEntity } from 'src/database/entities/mock-usuario.entity';
+import { UsuarioEntity } from 'src/database/entities/usuario.entity';
 import { DetallePedidoEntity } from 'src/database/entities/detalle-pedido.entity';
 import { MenuService } from 'src/providers/menu/menu.service';
 import { PedidosService } from 'src/providers/pedidos/pedidos.service';
@@ -29,9 +29,10 @@ import { AdminGuard } from 'src/common/guards/admin.guard';
 import { SuscripcionAlumnoEntity } from 'src/database/entities/suscripcion-alumno.entity';
 import { SubscriptionsService } from 'src/providers/usuario_suscripcion/suscripcion.service';
 import { SubscriptionsController } from './usuario_suscripcion/suscripcion.controller';
-import { MockPagoEntity } from 'src/database/entities/mock-pago.entity';
+import { PagoEntity } from 'src/database/entities/pago.entity';
 import { PagosService } from 'src/providers/pagos/pagos.service';
 import { PagosController } from './pagos/pagos.controller';
+import { IntegrationsModule } from 'src/providers/integrations/integrations.module';
 
 @Module({
   imports: [
@@ -50,10 +51,11 @@ import { PagosController } from './pagos/pagos.controller';
       DetallePedidoEntity,
       PlanesCatalogoEntity,
       PromocionEntity,
-      MockUsuarioEntity,
+      UsuarioEntity,
       SuscripcionAlumnoEntity,
-      MockPagoEntity
+      PagoEntity
     ]),
+    IntegrationsModule
   ],
   controllers: [
     MenuController,

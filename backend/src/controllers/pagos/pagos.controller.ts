@@ -10,26 +10,26 @@ export class PagosController {
   constructor(private readonly pagosService: PagosService) {}
 
   @ApiOperation({
-    summary: 'HU15 - Procesar pago (simulación Equipo 5)',
-    description: 'Simula la pasarela de pagos. Cuando Equipo 5 esté disponible, cambiar apiPagosUrl en environment.ts.',
+    summary: 'HU15 - Procesar pago',
+    description: 'Crea una orden de pago en el sistema central de pagos NYU.',
   })
-  @ApiResponse({ status: 200, schema: { example: { status: 'APPROVED', transactionId: 7 } } })
+  @ApiResponse({ status: 200, schema: { example: { status: 'APPROVED', transactionId: 7, referenceId: 'CAF-1720123456-42' } } })
   @Post('procesar')
   async procesarPago(
     @Body() body: IPostPagoRequest,
     @Res() response: Response,
   ): Promise<Response> {
-    if (!body.email || body.monto === undefined) {
-      throw new BadRequestException('email and monto are required');
+    if (!body.usuarioId || body.monto === undefined || !body.metodoPago) {
+      throw new BadRequestException('usuarioId, monto y metodoPago son requeridos');
     }
 
-    const payload = {
-      email: body.email,
+    const result = await this.pagosService.procesarPago({
+      usuarioId: body.usuarioId,
       monto: body.monto,
-      datosTarjeta: body.datosTarjeta,
-    };
+      metodoPago: body.metodoPago,
+      descripcion: body.descripcion,
+    });
 
-    const result = await this.pagosService.procesarPago(payload);
     return response.status(200).json(result);
   }
 }

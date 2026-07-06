@@ -1,35 +1,17 @@
-import { IsString, IsNumber, IsOptional, IsEmail, Min, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
-
-class DatosTarjetaDto {
-  @IsOptional()
-  @IsString()
-  titular?: string;
-
-  @IsOptional()
-  @IsString()
-  numeroTarjeta?: string;
-
-  @IsOptional()
-  @IsString()
-  fechaVencimiento?: string;
-
-  @IsOptional()
-  @IsString()
-  cvv?: string;
-}
+import { IsNumber, IsString, IsOptional, Min } from 'class-validator';
 
 export class IPostPagoRequest {
-  @IsOptional()
-  @IsEmail()
-  email?: string;
+  @IsNumber()
+  usuarioId: number;
 
   @IsNumber()
   @Min(0)
   monto: number;
 
+  @IsString()
+  metodoPago: string; // ej: "TARJETA", "EFECTIVO"
+
   @IsOptional()
-  @ValidateNested()
-  @Type(() => DatosTarjetaDto)
-  datosTarjeta?: DatosTarjetaDto;
-}
+  @IsString()
+  descripcion?: string;
+} 

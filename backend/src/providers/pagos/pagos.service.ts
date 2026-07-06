@@ -1,47 +1,70 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, HttpException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MockPagoEntity } from '../../database/entities/mock-pago.entity';
+import { PagoEntity } from '../../database/entities/pago.entity';
+import { PagosExternosService } from '../integrations/pagos-externos.service';
 
 @Injectable()
 export class PagosService {
+  private readonly logger = new Logger(PagosService.name);
+
   constructor(
-    @InjectRepository(MockPagoEntity)
-    private readonly pagoRepository: Repository<MockPagoEntity>,
+    @InjectRepository(PagoEntity)
+    private readonly pagoRepository: Repository<PagoEntity>,
+    private readonly pagosExternosService: PagosExternosService,
   ) {}
 
   async procesarPago(data: {
-    email: string;
+    usuarioId: number;
     monto: number;
-    datosTarjeta?: { titular?: string; numeroTarjeta?: string; fechaVencimiento?: string; cvv?: string };
-  }): Promise<{ status: 'APPROVED' | 'REJECTED'; transactionId?: number; mensaje?: string }> {
+    metodoPago: string;
+    descripcion?: string;
+  }): Promise<{ status: 'APPROVED' | 'REJECTED' | 'PENDING'; transactionId: number; referenceId: string; mensaje?: string }> {
 
-    // Validaciones básicas de simulación
     if (!data.monto || data.monto <= 0) {
-      return { status: 'REJECTED', mensaje: 'Monto inválido' };
+      throw new HttpException('Monto inválido', 400);
     }
 
-    const tarjeta = data.datosTarjeta;
-    if (tarjeta) {
-      const numero = (tarjeta.numeroTarjeta ?? '').replace(/\s/g, '');
-      if (numero.length !== 16 || !/^\d+$/.test(numero)) {
-        return { status: 'REJECTED', mensaje: 'Número de tarjeta inválido' };
-      }
-      if (!tarjeta.cvv || !/^\d{3,4}$/.test(tarjeta.cvv)) {
-        return { status: 'REJECTED', mensaje: 'CVV inválido' };
-      }
-    }
+    // generar un referenceId propio
+    const referenceId = `CAF-${Date.now()}-${data.usuarioId}`;
 
-    // Registrar pago aprobado en mock_pago
-    const pago = this.pagoRepository.create({
+    // guardar registro local en estado PENDING
+    const pagoLocal = this.pagoRepository.create({
       montoTotal: data.monto,
-      metodoPago: 'Tarjeta',
-      estado: 'APPROVED',
+      metodoPago: data.metodoPago,
+      estado: 'PENDING',
+      referenceId,
+      usuarioId: data.usuarioId,
       fechaTransaccion: new Date(),
-      referenciaOrigen: data.email ?? 'desconocido',
     });
-    const saved = await this.pagoRepository.save(pago);
+    await this.pagoRepository.save(pagoLocal);
 
-    return { status: 'APPROVED', transactionId: saved.id };
+    // llamar a la API real del sistema de pagos
+    try {
+      const respuesta = await this.pagosExternosService.crearOrdenPago({
+        referenceId,
+        amount: data.monto,
+        paymentMethod: data.metodoPago,
+        description: data.descripcion ?? `Pedido cafetería usuario ${data.usuarioId}`,
+      });
+
+      // actualizar registro local con la respuesta real
+      pagoLocal.estado = respuesta.estado ?? respuesta.status ?? 'APPROVED';
+      pagoLocal.ordenPagoIdExterno = respuesta.referenceId ?? respuesta.orden_pago_id;
+      await this.pagoRepository.save(pagoLocal);
+
+      return {
+        status: pagoLocal.estado as 'APPROVED' | 'REJECTED',
+        transactionId: pagoLocal.id,
+        referenceId,
+      };
+
+    } catch (error) {
+      // si la API externa falla, marcamos el pago como REJECTED en nuestro registro
+      pagoLocal.estado = 'REJECTED';
+      await this.pagoRepository.save(pagoLocal);
+      this.logger.error(`Pago rechazado por error externo: ${(error as Error).message}`);
+      throw new HttpException('No se pudo procesar el pago con el sistema externo', 502);
+    }
   }
 }

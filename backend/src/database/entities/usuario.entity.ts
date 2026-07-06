@@ -1,8 +1,8 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-@Entity({ name: 'mock_usuario' })
-export class MockUsuarioEntity {
-  constructor(data?: Partial<MockUsuarioEntity>) {
+@Entity({ name: 'usuario' }) 
+export class UsuarioEntity {
+  constructor(data?: Partial<UsuarioEntity>) {
     if (data) Object.assign(this, data);
   }
 
@@ -12,11 +12,6 @@ export class MockUsuarioEntity {
   @Column()
   nombre!: string;
 
-  get apellido(): string {
-    return '';
-  }
-  set apellido(val: string) {}
-
   @Column({ unique: true })
   email!: string;
 
@@ -24,11 +19,18 @@ export class MockUsuarioEntity {
   password!: string;
 
   @Column()
-  tipo!: string;
+  tipo!: string; // 'estudiante' | 'admin' | etc.
 
   @Column({ type: 'tinyint', default: 1 })
   activo!: boolean;
 
   @Column({ type: 'tinyint', name: 'es_residente', default: 0 })
   es_residente!: boolean;
+
+  // columnas nuevas para integración real
+  @Column({ nullable: true })
+  rut?: string; // identificador real del sistema matricula
+
+  @Column({ name: 'usuario_id_externo', nullable: true })
+  usuarioIdExterno?: number; // el id que devuelve el sistema de usuarios/matricula
 }

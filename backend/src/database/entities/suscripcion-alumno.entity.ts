@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn, OneToOne, ManyToOne, JoinColumn } from 'typeorm';
-import { MockUsuarioEntity } from './mock-usuario.entity';
+import { UsuarioEntity } from './usuario.entity';
 import { PlanesCatalogoEntity } from './planes-catalogo.entity';
 
 @Entity({ name: 'suscripcion_alumno' })
@@ -33,9 +33,9 @@ export class SuscripcionAlumnoEntity {
 @Column({ type: 'date', name: 'fecha_ultimo_canje', nullable: true })
 fechaUltimoCanje?: Date | null;
 
-  @OneToOne(() => MockUsuarioEntity, { onDelete: 'CASCADE' })
+  @OneToOne(() => UsuarioEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'usuario_id' })
-  usuario!: MockUsuarioEntity;
+  usuario!: UsuarioEntity;
 
   @ManyToOne(() => PlanesCatalogoEntity, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'plan_id' })
