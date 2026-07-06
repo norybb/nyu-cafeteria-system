@@ -10,7 +10,7 @@ import { DetallePedidoEntity } from './entities/detalle-pedido.entity';
 import { PagoEntity } from './entities/pago.entity';
 import { InsumoEntity } from './entities/insumo.entity';
 import { RecetaComidaEntity } from './entities/receta-comida.entity';
-import { MockReservaBibliotecaEntity } from './entities/mock-reserva-biblioteca.entity';
+import { DemandaBibliotecaEntity } from './entities/demanda-biblioteca.entity';
 import { UsuarioEntity } from './entities/usuario.entity';
 
 @Module({
@@ -40,9 +40,9 @@ import { UsuarioEntity } from './entities/usuario.entity';
           PagoEntity,
           InsumoEntity,
           RecetaComidaEntity,
-          MockReservaBibliotecaEntity,
+          DemandaBibliotecaEntity,
         ],
-        synchronize: false,
+        synchronize: true,
         autoLoadEntities: true,
       }),
       inject: [ConfigService],
