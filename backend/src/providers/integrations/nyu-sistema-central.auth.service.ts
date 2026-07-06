@@ -27,9 +27,9 @@ export class NyuSistemaCentralAuthService {
       const { data } = await firstValueFrom(
         this.httpService.post(`${this.baseUrl}/v1/auth/token`, { privateKey }),
       );
-      //  confirmar nombre del campo cuando la key funcione (Matrícula usa "token")
+      //  hay que confirmar que nombra usa en el campo
       const token = data.token ?? data.access_token;
-      // confirmar duración real del token de este sistema (Matrícula dura 60s)
+      // acá confirmar tambien la duración del token
       this.tokenCache = { token, expiresAt: Date.now() + 50 * 1000 };
       return token;
     } catch (error) {
